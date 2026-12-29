@@ -1,6 +1,13 @@
 import { computed, inject, Injectable, linkedSignal, signal } from "@angular/core";
-import { Competitor, Course, CourseClass, CourseClassSet, Results } from "./model";
+import { Competitor, Course, CourseClass, CourseClassSet, Results, sbTime } from "./model";
 import { ResultsDataService } from './results-data.service ';
+
+export interface CompetitorRanking {
+   splitRanks: sbTime[];
+   cumRanks: sbTime[];
+   position: number;
+   winnerTime: sbTime;
+}
 
 /** 
  * Selected competitorss, control and courses
@@ -33,15 +40,24 @@ export class ResultsSelectionService {
 
    course = computed<Course | undefined>(() => this._oclass()?.course);
 
-   courseClassSet = computed<CourseClassSet | undefined>( () => {
+   courseClassSet = computed(() => {
       const oclass = this._oclass();
-      const course = this.course();
+      if (!oclass) return new CourseClassSet([]);
+      return new CourseClassSet(this.courseOrClass() ? oclass.course.classes : [oclass]);
+   });
 
-      if (this.courseOrClass()) {
-         return new CourseClassSet(course.classes)
-      } else {
-         return new CourseClassSet([oclass])
-      }
+   // CourseClassSet replaces the rank arrays on the same Competitor objects.
+   // Give the stats charts a new input even when the selection hasn't changed.
+   rankings = computed(() => {
+      const competitors = this.courseClassSet().allCompetitors;
+      const showCourse = this.courseOrClass();
+      const winnerTime = competitors[0]?.totalTime;
+      return new Map<Competitor, CompetitorRanking>(competitors.map(comp => [comp, {
+         splitRanks: comp.splitRanks,
+         cumRanks: comp.cumRanks,
+         position: showCourse ? comp.coursePosition : comp.classPosition,
+         winnerTime
+      }]));
    });
 
    private _control = linkedSignal<Course, string | undefined>({

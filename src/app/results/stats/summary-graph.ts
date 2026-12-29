@@ -3,6 +3,7 @@ import { ChartConfiguration, ChartData, ChartEvent, TooltipItem } from 'chart.js
 import { BaseChartDirective } from 'ng2-charts';
 import { Competitor, TimeUtilities } from '../model';
 import { FormatTimePipe } from "../model/results-pipes";
+import type { CompetitorRanking } from '../results-selection.service';
 
 type BarChartOptions = ChartConfiguration<'bar'>['options'];
 
@@ -28,7 +29,7 @@ const CUM_POSITION = 3;
         @let comp = competitor();
         <span>{{comp.name}}</span> 
         <span>{{comp.club}}</span> 
-        <span>{{comp.classPosition}} / {{maxCompetitors()}}</span>
+        <span>{{ranking().position}} / {{maxCompetitors()}}</span>
         <span>Total {{comp.totalTime | formatTime}}</span>
         <span>{{ behind() }}</span>
     </div>
@@ -58,23 +59,24 @@ const CUM_POSITION = 3;
 export class SummaryGraph {
 
   competitor = input.required<Competitor>();
+  ranking = input.required<CompetitorRanking>();
   maxCompetitors = input.required<number>();
   maxSplits = input.required<number>();
 
   behind = computed(() => {
     const comp = this.competitor();
-    const winner = comp.courseClass.competitors[0];
+    const winnerTime = this.ranking().winnerTime;
 
-    if (!comp.totalTime || !winner.totalTime) {
+    if (!comp.totalTime || !winnerTime) {
       return '';
     }
-    const diff = comp.totalTime - winner.totalTime;
+    const diff = comp.totalTime - winnerTime;
     return (diff === 0) ? '' : TimeUtilities.formatTime(diff) + ' behind';
   });
 
   legLabels = computed(() => {
-    const ret = this.competitor().splitRanks.map((_, i) => (i + 1).toString());
-    ret[this.competitor().splitRanks.length - 1] = 'F';
+    const ret = this.ranking().splitRanks.map((_, i) => (i + 1).toString());
+    ret[ret.length - 1] = 'F';
     return ret;
   });
 
@@ -151,7 +153,7 @@ export class SummaryGraph {
         backgroundColor: BLUE_30,
       },
       {
-        data: this.competitor().splitRanks.map(pos => pos ?? 0),
+        data: this.ranking().splitRanks.map(pos => pos ?? 0),
         label: 'Position',
         type: 'line',
         yAxisID: 'y1',
@@ -159,7 +161,7 @@ export class SummaryGraph {
         backgroundColor: PURPLE_30,
       },
       {
-        data: this.competitor().cumRanks.map(pos => pos ?? 0),
+        data: this.ranking().cumRanks.map(pos => pos ?? 0),
         label: 'Cumulative Position',
         type: 'line',
         yAxisID: 'y1',

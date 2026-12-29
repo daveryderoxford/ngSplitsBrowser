@@ -12,9 +12,11 @@
 
    <div class="content">
       @for (comp of rs.selectedCompetitors(); track comp.key) {
-         @if (comp.completed) {
+         @let ranking = rs.rankings().get(comp);
+         @if (comp.completed && ranking) {
          <app-summary-graph 
-             [competitor]="comp" 
+             [competitor]="comp"
+             [ranking]="ranking"
              [maxCompetitors]="rs.displayedCompetitors().length" 
              [maxSplits]="4"
              class="panel"/>

@@ -59,13 +59,14 @@
              matTooltipPosition="below"
              matTooltipShowDelay="300"
              matTooltipClass="tooltip">
-          @let rank = competitor.getSplitRankTo(i);
+          @let ranks = rs.rankings().get(competitor);
+          @let rank = ranks?.splitRanks[count];
           <span [class.fastest]="rank===1" [class.second]="rank===2" [class.third]="rank===3">
             {{ competitor.getSplitTimeTo(i) | formatTime:true }} {{rank | bracketed}}
           </span>
           <br>
           @if (i !== 1) {
-            @let rank = competitor.getCumulativeRankTo(i);
+            @let rank = ranks?.cumRanks[count];
             <span [class.fastest]="rank===1" [class.second]="rank===2" [class.third]="rank===3">
               {{ competitor.getCumulativeTimeTo(i) | formatTime:true }} {{rank | bracketed }}
             </span>
