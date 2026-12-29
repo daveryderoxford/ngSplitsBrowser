@@ -3,7 +3,7 @@ import { ActivatedRoute } from "@angular/router";
 import { BehaviorSubject, debounceTime } from 'rxjs';
 import { ResultsError } from '../loading/results-error';
 import { ResultsLoading } from '../loading/results-loading';
-import { Competitor, CourseClassSet, sbTime } from '../model';
+import { Competitor, sbTime } from '../model';
 import { Navbar } from "../navbar/navbar";
 import { ResultsDataService } from '../results-data.service ';
 import { ResultsPageState } from '../results-page-state';
@@ -61,11 +61,7 @@ export class GraphPage {
          ChartTypeClass.chartTypes.SplitsGraph
    );
 
-   courseClassSet = computed(() =>
-      this.rs.courseOrClass() ?
-         new CourseClassSet(this.rs.course()?.classes) :
-         new CourseClassSet([this.rs.oclass()])
-   );
+   courseClassSet = this.rs.courseClassSet;
 
    /** index of competitors in displayed competitor list */
    selectedIndices = computed(() =>
